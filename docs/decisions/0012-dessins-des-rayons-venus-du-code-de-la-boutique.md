@@ -19,11 +19,11 @@ La source des dessins est le code du site (`boutique/storefront`). La commande `
 ## Conséquences
 
 - Le site fait foi.
-- La copie de ce dépôt ne suit le site qu'après un nouvel export, qui demande l'accès au dépôt privé. Au 2026-12-08, elle contient 11 rayons, et le site en a davantage.
+- La copie de ce dépôt ne suit le site qu'après un nouvel export, qui demande l'accès au dépôt privé. Elle peut donc contenir moins de rayons que le site.
 - La CI ne régénère ni les dessins ni leur aperçu.
 
 ## Références
 
 - [Dessins des rayons](../../ressources/categories/README.md)
-- Nuancier : `docs/conception/11-interface.md` du dépôt privé [boutique](https://github.com/MiniTrainStore/boutique)
+- Nuancier : visible sur [minitrainstore.fr](https://www.minitrainstore.fr/)
 - Commits `a1928cd`, `94d60c5`, `dbe6592`

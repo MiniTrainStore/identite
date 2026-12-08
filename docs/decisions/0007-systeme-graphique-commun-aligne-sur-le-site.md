@@ -27,5 +27,5 @@ Cette décision remplace [0006](0006-photo-de-locomotive-sur-la-carte-d-expediti
 ## Références
 
 - [Carte de visite](../../ressources/cartes-de-visite/README.md), [carte d'expédition](../../ressources/cartes-expedition/README.md)
-- Palette de la boutique : `docs/conception/11-interface.md` du dépôt privé [boutique](https://github.com/MiniTrainStore/boutique)
+- Palette de la boutique : visible sur [minitrainstore.fr](https://www.minitrainstore.fr/)
 - Commit `6bc7a39`
