@@ -5,6 +5,9 @@ business and shipping cards, category artwork, and the Python scripts that build
 [espace-de-travail](https://github.com/MiniTrainStore/espace-de-travail) of the MiniTrainStore
 organization.
 
+Decisions on the identity are recorded in [`docs/decisions/`](docs/decisions/README.md) (in French).
+Add a record when you take a new one.
+
 ## Layout
 
 | Path | Role |
