@@ -20,6 +20,7 @@ from __future__ import annotations
 from pathlib import Path
 import math
 import re
+import sys
 from xml.sax.saxutils import escape
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -334,6 +335,15 @@ def shipping_verso() -> str:
     ])
 
 
+def warn_if_unregistered() -> None:
+    """The law asks for the registration: say so while it is missing."""
+    if not REGISTRATION:
+        print("WARNING: REGISTRATION is empty in scripts/build_card_sources.py. "
+              "The cards lack \"RCS Rouen\" or \"RNE\", which the law asks for. "
+              "Do not order a print run before the owner confirms it.",
+              file=sys.stderr)
+
+
 def check_fonts() -> None:
     """Stop before anything is written if a font is missing."""
     for family, style in FONTS.values():
@@ -358,6 +368,7 @@ def main() -> None:
             outline = True
             (base / name).write_text(build(), encoding="utf-8")
     print("SVG masters written.")
+    warn_if_unregistered()
 
 
 if __name__ == "__main__":

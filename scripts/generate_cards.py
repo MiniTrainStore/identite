@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.generic import RectangleObject
 
+from build_card_sources import warn_if_unregistered
 from build_logo import font_path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -364,6 +365,7 @@ def main() -> None:
         CARDS = ROOT / "ressources" / folder
         generate()
     print("Created both cards: PDF, 8-up duplex and 4-pair simplex A4 sheets, previews and ZIP.")
+    warn_if_unregistered()
 
 
 def generate() -> None:
