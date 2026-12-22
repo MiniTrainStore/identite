@@ -14,6 +14,7 @@ fonts-montserrat), found with fc-match.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 import io
 import math
 from pathlib import Path
@@ -40,21 +41,29 @@ TEXT_LEFT = 496       # left edge of the main line at its baseline
 TEXT_RIGHT = 1032     # right edge of the main line
 
 
-def font_path(style: str) -> str:
+@lru_cache(maxsize=None)
+def font_path(style: str, family: str = "Montserrat") -> str:
+    """File of an installed font; stop if fontconfig can only substitute it."""
     result = subprocess.run(
-        ["fc-match", "-f", "%{file}", f"Montserrat:style={style}"],
+        ["fc-match", "-f", "%{file}\n%{family}\n%{style}", f"{family}:style={style}"],
         check=True, capture_output=True, text=True,
     )
-    if "Montserrat" not in result.stdout:
-        raise SystemExit(f"Montserrat {style} not installed")
-    return result.stdout
+    # With no font at all, fc-match prints nothing.
+    path, families, styles = (result.stdout.split("\n") + ["", ""])[:3]
+    if family not in families.split(",") or style not in styles.split(","):
+        raise SystemExit(
+            f"Font not installed: {family} {style}. On Debian or Ubuntu, install "
+            "fonts-montserrat, fonts-urw-base35 and fonts-dejavu-core."
+        )
+    return path
 
 
 class Line:
     """One line of text, shaped with HarfBuzz and drawn from glyph outlines."""
 
-    def __init__(self, text: str, style: str, colours: list[tuple[str, str]] | None = None):
-        path = font_path(style)
+    def __init__(self, text: str, style: str, colours: list[tuple[str, str]] | None = None,
+                 family: str = "Montserrat"):
+        path = font_path(style, family)
         self.font = TTFont(path)
         self.upem = self.font["head"].unitsPerEm
         self.cap = self.font["OS/2"].sCapHeight

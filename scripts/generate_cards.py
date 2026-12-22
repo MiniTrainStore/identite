@@ -7,6 +7,7 @@ Run: uv run scripts/generate_cards.py
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 import re
@@ -16,6 +17,8 @@ import cairosvg
 from PIL import Image, ImageDraw, ImageFont
 from pypdf import PdfReader, PdfWriter, Transformation
 from pypdf.generic import RectangleObject
+
+from build_logo import font_path
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ROOT / "ressources" / "cartes-expedition"  # rebound per card in main()
@@ -27,6 +30,12 @@ BLEED_MM = 3
 
 def load_svg(face: str) -> bytes:
     return (CARDS / f"minitrainstore-{face}.svg").read_bytes()
+
+
+@lru_cache(maxsize=None)
+def label_font(size: int) -> ImageFont.FreeTypeFont:
+    """Font of the preview titles."""
+    return ImageFont.truetype(font_path("Book", "DejaVu Sans"), size)
 
 
 def svg_with_bleed(svg: bytes) -> bytes:
@@ -195,10 +204,7 @@ def write_a4_single_face_preview() -> None:
     )
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((outer, header, outer + page_w, header + page_h), fill="white")
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 17)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(17)
     draw.text(
         (outer, 10), "A4 simple face : 4 rectos et 4 versos",
         font=font, fill="#133a57",
@@ -243,10 +249,7 @@ def write_a4_preview() -> None:
         "#e7ebee",
     )
     draw = ImageDraw.Draw(preview)
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 21)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(21)
     margin_x, margin_y = _a4_geometry()
     for face_index, face in enumerate(("recto", "verso")):
         offset_x = outer + face_index * (page_w + gap)
@@ -292,10 +295,7 @@ def write_preview() -> None:
         "RGB", (2 * width + gap + 2 * margin, height + header + margin), "#e6e9eb"
     )
     draw = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 27)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(27)
 
     for i, (face, label) in enumerate(
         zip(("recto", "verso"), PREVIEW_LABELS[CARDS.name])
@@ -339,6 +339,7 @@ def write_zip() -> None:
 
 def main() -> None:
     global CARDS
+    label_font(17)  # stop before the first export if the font is missing
     for folder in PREVIEW_LABELS:
         CARDS = ROOT / "ressources" / folder
         generate()
