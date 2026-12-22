@@ -6,7 +6,6 @@ on:
       - 'ressources/cartes-de-visite/**.svg'
       - 'ressources/cartes-expedition/**.svg'
       - 'ressources/logo/**'
-      - 'scripts/build_card_sources.py'
       - 'scripts/generate_cards.py'
       - 'scripts/build_board.py'
       - 'pyproject.toml'
@@ -15,18 +14,20 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   regenerate:
     name: Generate PDF, A4 sheets, previews and ZIP
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.ref_name }}
           persist-credentials: true
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Install vector artwork fonts
         run: |
           sudo apt-get update
