@@ -129,7 +129,8 @@ class Line:
         return out
 
 
-def layout() -> dict[str, str]:
+def layout(tagline: bool = True) -> dict[str, str]:
+    """Outlines of the text block; without the tagline, the name is centred alone."""
     main = Line("MiniTrainStore", "ExtraBold Italic",
                 [("Mini", SKY), ("Train", NAVY), ("Store", SKY)])
     tag = Line("modélisme ferroviaire", "SemiBold Italic")
@@ -144,6 +145,8 @@ def layout() -> dict[str, str]:
     block = main_cap + LINE_GAP + tag_top * scale2
     baseline1 = BLOCK_CENTRE - block / 2 + main_cap
     baseline2 = baseline1 + LINE_GAP + tag_top * scale2
+    if not tagline:
+        baseline1 = BLOCK_CENTRE + main_cap / 2
     shift = main.slant * (baseline2 - baseline1)
     left2 = TEXT_LEFT - shift
     tracking = TAG_TRACKING
@@ -151,8 +154,9 @@ def layout() -> dict[str, str]:
     paths: dict[str, str] = {}
     for colour, d in main.paths(scale1, TEXT_LEFT, baseline1).items():
         paths[colour] = paths.get(colour, "") + d
-    for colour, d in tag.paths(scale2, left2, baseline2, tracking).items():
-        paths[colour] = paths.get(colour, "") + d
+    if tagline:
+        for colour, d in tag.paths(scale2, left2, baseline2, tracking).items():
+            paths[colour] = paths.get(colour, "") + d
     print(f"main cap {main_cap:.1f}, baseline {baseline1:.1f}; tagline cap "
           f"{tag.cap * scale2:.1f}, baseline {baseline2:.1f}, left {left2:.1f}")
     return paths
@@ -245,6 +249,11 @@ def main() -> None:
         "minitrainstore-logo-blanc.svg": svg(view, recolour(layers, {SKY: WHITE, NAVY: WHITE}), title),
         "minitrainstore-logo-sur-marine.svg": svg(view, recolour(layers, {NAVY: WHITE}), title, NAVY),
     }
+    # For small sizes (below 40 mm on the cards), where the tagline cannot be read.
+    name = layout(tagline=False)
+    files["minitrainstore-logo-sans-signature.svg"] = svg(
+        view, [(SKY, loco[SKY]), (NAVY, loco[NAVY]), (SKY, name[SKY]), (NAVY, name[NAVY])],
+        "MiniTrainStore")
     # Locomotive alone (whole nose and headlight), swoosh cut on a slant past the nose.
     icon_layers = [(SKY, loco[SKY]), (NAVY, loco[NAVY])]
     cut = '<clipPath id="cut"><path d="M-20 -20H560L620 240H-20Z"/></clipPath>'
