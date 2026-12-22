@@ -317,19 +317,19 @@ def shipping_recto() -> str:
 
 def shipping_verso() -> str:
     lines = "".join(f"M{MARGIN} {y:g}H{W - MARGIN}"
-                    for y in (27, 33.4, 39.8, 46.2))
+                    for y in (23.2, 29.2, 35.2, 41.2))
     return svg("Mini Train Store, carte de remerciement, verso", [
         band(),
         logo_centered(5.4, 24),
-        text(42.5, 18.6, "Un petit mot pour vous…", 4.4, family=SCRIPT,
+        text(42.5, 16.4, "Un petit mot pour vous…", 4.4, family=SCRIPT,
              style="italic", anchor="middle"),
-        sparks(42.5, 17.2, 23.5, .55),
+        sparks(42.5, 15, 23.5, .55),
         f'<path d="{lines}" fill="none" stroke="{WRITING_LINE}" '
         'stroke-width=".2"/>',
         # Two lines: in one line the identification does not fit on the card.
-        text(42.5, 48.5, f"{OWNER} · {identification()}", SMALL,
+        text(42.5, 45.8, f"{OWNER} · {identification()}", SMALL,
              anchor="middle"),
-        text(42.5, 50.7, ADDRESS, SMALL, anchor="middle"),
+        text(42.5, 48.3, ADDRESS, SMALL, anchor="middle"),
         rails(51.2, .5),
     ])
 
