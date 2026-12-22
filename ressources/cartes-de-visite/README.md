@@ -8,7 +8,7 @@ Présenter la boutique et transmettre ses coordonnées, lors de rencontres, salo
 
 Même système graphique que la [carte d’expédition](../cartes-expedition/) : couleurs du site (marine `#133a57`, bleu `#31aadf`, fond `#faf7f2`), bandeau marine avec onglet bleu ciel, voie ferrée en pied de carte, Montserrat (police du site) pour les informations et Nimbus Roman Italic pour la devise. Le bleu ciel sert au logo et au décor, jamais au texte.
 
-- **Recto** : logo, devise du site « Par un passionné, pour les passionnés. », cinq étoiles et « plus de 1 500 avis sur leboncoin (nov. 2026) », adresse du site, voie ferrée.
+- **Recto** : logo, devise du site « Par un passionné, pour les passionnés. », cinq étoiles et « 5/5 · plus de 1 500 avis sur leboncoin (nov. 2026) », adresse du site, voie ferrée.
 - **Verso** : « Trains miniatures HO d’occasion », « Vérifiés avec soin avant la vente. », « Locomotives, voitures, wagons, surtout Jouef. », puis « Arnaud ANNERAUD EI, fondateur », téléphone, e-mail et site à gauche, QR code « Voir la boutique » à droite, SIREN et adresse en pied de carte.
 
 La date suit le nombre d’avis, car la carte sert plusieurs années. Le relevé est dans `storefront/content/avis.yml` du dépôt de la boutique.

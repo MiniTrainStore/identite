@@ -254,7 +254,7 @@ def business_recto() -> str:
         stars(42.5, 38.2, 1.1),
         # The date stays with the number: the card stays in use for years.
         # Record: boutique/storefront/content/avis.yml.
-        text(42.5, 42.4, "plus de 1 500 avis sur leboncoin (nov. 2026)", 2.3,
+        text(42.5, 42.4, "5/5 · plus de 1 500 avis sur leboncoin (nov. 2026)", 2.3,
              fill=MUTED, anchor="middle"),
         text(42.5, 47.9, SITE, 3.2, weight="700", anchor="middle",
              spacing=.12),

@@ -13,7 +13,7 @@ Textes :
 
 - La carte d'expédition dit merci en six langues et invite à écrire en cas de souci, de question ou d'avis. Le verso a quatre lignes d'écriture et n'a plus de signature.
 - La carte de visite annonce « Trains miniatures HO d’occasion » et « Vérifiés avec soin avant la vente. ».
-- Le nombre d'avis porte sa date : « (nov. 2026) ».
+- La ligne des avis donne la note et la date : « 5/5 · plus de 1 500 avis sur leboncoin (nov. 2026) ». Cinq étoiles seules ne disent pas ce qu'elles signifient.
 - L'e-mail des cartes reste `arnaud@minitrainstore.fr`.
 - Les deux cartes portent « EI », le SIREN et l'adresse. La mention « RCS Rouen » ou « RNE » attend la confirmation du propriétaire (constante `REGISTRATION`).
 
