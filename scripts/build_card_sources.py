@@ -306,8 +306,8 @@ def shipping_recto() -> str:
         text(MARGIN, 38.4, "Un souci, une question, un avis ?", 2.6,
              weight="700"),
         text(MARGIN, 42.2, "Écrivez-moi, avec une photo si besoin.", 2.3),
-        text(MARGIN, 46.6, EMAIL, 2.6, weight="700"),
-        text(MARGIN, 50.8, PHONE_INTERNATIONAL, 2.6),
+        text(MARGIN, 46.6, EMAIL, 2.9, weight="700"),
+        text(MARGIN, 50.8, PHONE_INTERNATIONAL, 2.9),
         qr(URL_SHIPPING, qr_x, qr_y, qr_size),
         # Wider than the QR code: aligned on the right margin.
         text(W - MARGIN, 51, "Voir la boutique", SMALL,
