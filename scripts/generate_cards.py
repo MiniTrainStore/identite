@@ -29,7 +29,15 @@ BLEED_MM = 3
 
 
 def load_svg(face: str) -> bytes:
-    return (CARDS / f"minitrainstore-{face}.svg").read_bytes()
+    path = CARDS / f"minitrainstore-{face}.svg"
+    svg = path.read_bytes()
+    # cairosvg silently substitutes a missing font or weight.
+    if b"<text" in svg:
+        raise SystemExit(
+            f"{path.relative_to(ROOT)} has live text: "
+            "run scripts/build_card_sources.py to convert it to outlines."
+        )
+    return svg
 
 
 @lru_cache(maxsize=None)

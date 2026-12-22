@@ -23,7 +23,7 @@ from build_logo import NAVY, SKY, WHITE, Line
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "ressources"
 LOGO = RES / "logo"
-PAPER, MUTED, RULE = "#f5f0f0", "#4d6578", "#cdd8dc"
+PAPER, MUTED, RULE = "#faf7f2", "#4d6578", "#cdd8dc"
 TAB_BAR, TAB = "#2b2a33", "#42414d"
 
 W, M = 1600, 110                 # page width, side margin
@@ -96,7 +96,7 @@ def build() -> str:
     add = parts.append
 
     # Header: the logo, large.
-    add(text("IDENTITÉ VISUELLE", 22, W / 2, 112, "SemiBold", SKY, "middle", .18))
+    add(text("IDENTITÉ VISUELLE", 22, W / 2, 112, "SemiBold", NAVY, "middle", .18))
     logo, h = embed("minitrainstore-logo.svg", (W - 1120) / 2, 150, 1120)
     add(logo)
     add(text("minitrainstore.fr", 28, W / 2, 150 + h + 60, "Medium", MUTED, "middle"))
@@ -107,7 +107,7 @@ def build() -> str:
     add(heading("Les couleurs", "Trois couleurs, reprises du site", y))
     swatches = [
         ("Bleu marine", NAVY, WHITE, "Le texte et la locomotive"),
-        ("Bleu ciel", SKY, WHITE, "Les accents et la vitesse"),
+        ("Bleu ciel", SKY, WHITE, "Le logo et le décor"),
         ("Papier", PAPER, NAVY, "Le fond du site et des cartes"),
     ]
     gap = 40
