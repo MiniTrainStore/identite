@@ -338,7 +338,6 @@ def write_zip() -> None:
         "minitrainstore-planche-A4-simple-face.pdf",
         "minitrainstore-planche-A4-simple-face-apercu.png",
         "minitrainstore-apercu.png",
-        "README.md",
         "LIRE-AVANT-IMPRESSION.txt",
     ]
     # Fixed timestamps: the archive only changes when its content does.
