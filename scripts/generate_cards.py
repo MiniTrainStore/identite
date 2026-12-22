@@ -15,8 +15,14 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import cairosvg
 from PIL import Image, ImageDraw, ImageFont
-from pypdf import PdfReader, PdfWriter, Transformation
-from pypdf.generic import RectangleObject
+from pypdf import PageObject, PdfReader, PdfWriter
+from pypdf.generic import (
+    DecodedStreamObject,
+    DictionaryObject,
+    IndirectObject,
+    NameObject,
+    RectangleObject,
+)
 
 from build_card_sources import warn_if_unregistered
 from build_logo import font_path
@@ -140,6 +146,37 @@ def _crop_marks_pdf_page():
     return PdfReader(BytesIO(cairosvg.svg2pdf(bytestring=overlay.encode()))).pages[0]
 
 
+def card_form(writer: PdfWriter, card: PageObject) -> IndirectObject:
+    """Store a card page one time, as a form that the sheet draws many times."""
+    form = DecodedStreamObject()
+    form.set_data(card.get_contents().get_data())
+    form = form.flate_encode()
+    form.update({
+        NameObject("/Type"): NameObject("/XObject"),
+        NameObject("/Subtype"): NameObject("/Form"),
+        NameObject("/BBox"): card.mediabox,
+        NameObject("/Resources"): card["/Resources"].clone(writer),
+    })
+    return writer._add_object(form)
+
+
+def impose(sheet: PageObject, placements: list[tuple[IndirectObject, float, float]]) -> None:
+    """Draw each form with its lower left corner at (x, y), in millimetres."""
+    names: dict[IndirectObject, str] = {}
+    operators = []
+    for form, x, y in placements:
+        name = names.setdefault(form, f"/Card{len(names)}")
+        operators.append(f"q 1 0 0 1 {x * MM_TO_PT:.4f} {y * MM_TO_PT:.4f} cm {name} Do Q")
+    content = DecodedStreamObject()
+    content.set_data("\n".join(operators).encode())
+    sheet.replace_contents(content)
+    sheet[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/XObject"): DictionaryObject(
+            {NameObject(name): form for form, name in names.items()}
+        ),
+    })
+
+
 def write_a4_sheet() -> None:
     """Two A4 portrait pages, eight cards on each, ready for long-edge duplex."""
     single_cards = PdfReader(CARDS / "minitrainstore-impression.pdf")
@@ -153,15 +190,16 @@ def write_a4_sheet() -> None:
             width=A4_WIDTH_MM * MM_TO_PT,
             height=A4_HEIGHT_MM * MM_TO_PT,
         )
-        for row in range(A4_ROWS):
-            for column in range(A4_COLUMNS):
-                x_mm = margin_x + column * SLOT_WIDTH_MM
-                y_mm = A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM)
-                sheet.merge_transformed_page(
-                    source,
-                    Transformation().translate(x_mm * MM_TO_PT, y_mm * MM_TO_PT),
-                )
+        form = card_form(writer, source)
+        impose(sheet, [
+            (form,
+             margin_x + column * SLOT_WIDTH_MM,
+             A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM))
+            for row in range(A4_ROWS)
+            for column in range(A4_COLUMNS)
+        ])
         sheet.merge_page(marks)
+        sheet.compress_content_streams()
     target = CARDS / "minitrainstore-planche-A4.pdf"
     with target.open("wb") as fp:
         writer.write(fp)
@@ -191,15 +229,16 @@ def write_a4_single_face_sheet() -> None:
         width=A4_WIDTH_MM * MM_TO_PT,
         height=A4_HEIGHT_MM * MM_TO_PT,
     )
-    for row in range(A4_ROWS):
-        y_mm = A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM)
-        for column, face in enumerate(cards.pages):
-            x_mm = margin_x + column * SLOT_WIDTH_MM
-            sheet.merge_transformed_page(
-                face,
-                Transformation().translate(x_mm * MM_TO_PT, y_mm * MM_TO_PT),
-            )
+    forms = [card_form(writer, face) for face in cards.pages]
+    impose(sheet, [
+        (form,
+         margin_x + column * SLOT_WIDTH_MM,
+         A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM))
+        for row in range(A4_ROWS)
+        for column, form in enumerate(forms)
+    ])
     sheet.merge_page(_crop_marks_pdf_page())
+    sheet.compress_content_streams()
     output = CARDS / "minitrainstore-planche-A4-simple-face.pdf"
     with output.open("wb") as f:
         writer.write(f)
