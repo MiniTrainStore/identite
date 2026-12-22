@@ -88,21 +88,34 @@ def _a4_geometry() -> tuple[float, float]:
     return margin_x, margin_y
 
 
+# Crop marks: 1 mm away from the outer bleed, 5 mm long.
+MARK_GAP_MM = 1
+MARK_LENGTH_MM = 5
+
+
 def _crop_mark_segments() -> list[tuple[float, float, float, float]]:
-    """Crop marks stay entirely outside the 85 x 55 mm finished cards."""
+    """One mark at both ends of every cut line, in the white sheet margins.
+
+    A mark next to a card corner would lie on the bleed of this card or of its
+    neighbour, where the navy band hides it. Lay a ruler from mark to mark.
+    """
     margin_x, margin_y = _a4_geometry()
-    segments = []
-    for row in range(A4_ROWS):
-        for column in range(A4_COLUMNS):
-            left = margin_x + column * SLOT_WIDTH_MM + BLEED_MM
-            top = margin_y + row * SLOT_HEIGHT_MM + BLEED_MM
-            for x in (left, left + FINISHED_WIDTH_MM):
-                for y in (top, top + FINISHED_HEIGHT_MM):
-                    outside_y = (y - 2.35, y - 0.6) if y == top else (y + 0.6, y + 2.35)
-                    outside_x = (x - 2.35, x - 0.6) if x == left else (x + 0.6, x + 2.35)
-                    segments.append((x, outside_y[0], x, outside_y[1]))
-                    segments.append((outside_x[0], y, outside_x[1], y))
-    return segments
+    cuts_x = [margin_x + column * SLOT_WIDTH_MM + offset
+              for column in range(A4_COLUMNS)
+              for offset in (BLEED_MM, BLEED_MM + FINISHED_WIDTH_MM)]
+    cuts_y = [margin_y + row * SLOT_HEIGHT_MM + offset
+              for row in range(A4_ROWS)
+              for offset in (BLEED_MM, BLEED_MM + FINISHED_HEIGHT_MM)]
+
+    def ends(margin: float, size: float):
+        far = size - margin + MARK_GAP_MM
+        return ((margin - MARK_GAP_MM - MARK_LENGTH_MM, margin - MARK_GAP_MM),
+                (far, far + MARK_LENGTH_MM))
+
+    return (
+        [(x, y1, x, y2) for x in cuts_x for y1, y2 in ends(margin_y, A4_HEIGHT_MM)]
+        + [(x1, y, x2, y) for y in cuts_y for x1, x2 in ends(margin_x, A4_WIDTH_MM)]
+    )
 
 
 def _crop_marks_pdf_page():
