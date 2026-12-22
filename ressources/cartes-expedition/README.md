@@ -55,7 +55,7 @@ uv run scripts/build_card_sources.py   # SVG maîtres des deux cartes
 uv run scripts/generate_cards.py       # PDF, planches A4, aperçus et ZIP
 ```
 
-Le script convertit les textes des SVG principaux en tracés. Il s’arrête si une police manque. Sous Debian/Ubuntu, installer `fonts-montserrat`, `fonts-dejavu-core` et `fonts-urw-base35`. La [GitHub Action](../../.github/workflows/card-assets.yml) régénère les exports des deux cartes après une modification des SVG ou des scripts.
+Le script convertit les textes des SVG principaux en tracés. Il s’arrête si une police manque. Sous Debian/Ubuntu, installer `fonts-montserrat`, `fonts-dejavu-core` et `fonts-urw-base35`. La [GitHub Action](../../.github/workflows/card-assets.yml) régénère les exports des deux cartes après une modification des SVG, du logo, de `build_logo.py`, de `generate_cards.py`, de `build_board.py`, des dépendances ou du workflow. Une modification de `build_card_sources.py` ne la lance pas : exécuter ce script et valider les SVG.
 
 La mention « RCS Rouen » ou « RNE » est la constante `REGISTRATION` du script. Elle est vide tant que le propriétaire ne l’a pas confirmée ; la mise en page lui réserve sa place.
 

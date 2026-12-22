@@ -6,6 +6,7 @@ on:
       - 'ressources/cartes-de-visite/**.svg'
       - 'ressources/cartes-expedition/**.svg'
       - 'ressources/logo/**'
+      - 'scripts/build_logo.py'
       - 'scripts/generate_cards.py'
       - 'scripts/build_board.py'
       - 'pyproject.toml'
