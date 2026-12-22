@@ -18,6 +18,7 @@ Suggestion : papier mat 300 à 350 g/m².
 4. Imprimer à 100 % (taille réelle), sans « Ajuster à la page ».
 5. Faire d'abord un essai sur papier ordinaire : sens, décalage entre les faces, QR code.
 6. Couper à la règle et au cutter. Poser la règle sur les deux repères d'une même ligne, dans les marges blanches.
+   Ne pas couper les marges blanches : arrêter chaque coupe au bord des cartes, pour garder tous les repères jusqu'à la dernière coupe.
 
 PLANCHES A4
 - minitrainstore-planche-A4.pdf : 8 cartes par face, recto-verso, retournement sur les BORDS LONGS.

@@ -32,7 +32,7 @@ Demander un format fini de 85 × 55 mm, sans ajustement. Le fichier est en coule
 
 ## Imprimer chez soi
 
-Vérifier le grammage maximal de l’imprimante. Pour des paires à coller dos à dos, utiliser 160 à 200 g/m². Choisir le type de papier dans le pilote, imprimer à 100 %, puis couper à la règle et au cutter, de repère à repère.
+Vérifier le grammage maximal de l’imprimante. Pour des paires à coller dos à dos, utiliser 160 à 200 g/m². Choisir le type de papier dans le pilote, imprimer à 100 %, puis couper à la règle et au cutter, en alignant la règle sur les repères. Ne pas couper les marges blanches : arrêter chaque coupe au bord des cartes, pour garder tous les repères jusqu'à la dernière coupe.
 
 ## Impression A4 simple face (sans imprimante recto-verso)
 
@@ -42,7 +42,7 @@ Vérifier un exemplaire imprimé avant la découpe en série : taille finale **8
 
 ## Variante pour imprimante recto-verso
 
-Imprimer `minitrainstore-planche-A4.pdf` **à 100 % / taille réelle**, sur **papier A4 portrait**, en **recto-verso, retournement sur les bords longs**, sans option « ajuster à la page ». Page 1 = huit rectos ; page 2 = huit versos. Couper de repère à repère (chaque carte finie mesure 85 × 55 mm). Les fonds perdus occupent 3 mm tout autour.
+Imprimer `minitrainstore-planche-A4.pdf` **à 100 % / taille réelle**, sur **papier A4 portrait**, en **recto-verso, retournement sur les bords longs**, sans option « ajuster à la page ». Page 1 = huit rectos ; page 2 = huit versos. Aligner la règle sur les repères pour couper (chaque carte finie mesure 85 × 55 mm). Ne pas couper les marges blanches : arrêter chaque coupe au bord des cartes, pour garder tous les repères jusqu'à la dernière coupe. Les fonds perdus occupent 3 mm tout autour.
 
 Les deux faces utilisent exactement la même grille centrée, mais les imprimantes domestiques peuvent introduire un décalage entre les faces. **Faire d'abord un test sur papier ordinaire** pour confirmer le retournement, le sens et l'alignement avant un tirage sur papier épais.
 

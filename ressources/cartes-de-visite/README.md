@@ -28,7 +28,7 @@ Demander un format fini de 85 × 55 mm, sans ajustement. Le fichier est en coule
 
 ## Imprimer chez soi
 
-Vérifier le grammage maximal de l’imprimante. Pour des paires à coller dos à dos, utiliser 160 à 200 g/m². Choisir le type de papier dans le pilote, imprimer à 100 %, puis couper à la règle et au cutter, de repère à repère.
+Vérifier le grammage maximal de l’imprimante. Pour des paires à coller dos à dos, utiliser 160 à 200 g/m². Choisir le type de papier dans le pilote, imprimer à 100 %, puis couper à la règle et au cutter, en alignant la règle sur les repères. Ne pas couper les marges blanches : arrêter chaque coupe au bord des cartes, pour garder tous les repères jusqu'à la dernière coupe.
 
 Le QR code pointe vers https://www.minitrainstore.fr/?utm_source=carte-visite (suivi des scans dans le rapport UTM d’Umami). Le choix des textes est dans la décision [0013](../../docs/decisions/0013-textes-et-mise-en-page-des-cartes.md).
 
