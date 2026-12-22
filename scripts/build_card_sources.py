@@ -263,7 +263,7 @@ def business_recto() -> str:
 
 
 def business_verso() -> str:
-    qr_size, qr_x, qr_y = 17, W - MARGIN - 17, 28.2
+    qr_size, qr_x, qr_y = 17, W - MARGIN - 17, 27.2
     name_size = 3.2
     return svg("Mini Train Store, carte de visite, verso", [
         band(),
@@ -280,7 +280,7 @@ def business_verso() -> str:
         text(MARGIN, 41.8, EMAIL, 2.9),
         text(MARGIN, 46.4, SITE, 2.9, weight="700"),
         qr(URL_BUSINESS, qr_x, qr_y, qr_size),
-        text(qr_x + qr_size / 2, 48.8, "Voir la boutique", SMALL,
+        text(qr_x + qr_size / 2, 47.8, "Voir la boutique", SMALL,
              fill=MUTED, anchor="middle"),
         text(MARGIN, 51.1, f"{identification()} · {ADDRESS}", SMALL),
     ])
