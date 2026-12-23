@@ -1,45 +1,35 @@
 MINI TRAIN STORE, CARTE POUR LES EXPÉDITIONS (AVEC MESSAGE MANUSCRIT)
 
-RECTO : logo, remerciement, invitation à écrire, site, coordonnées et QR code.
-VERSO : fond papier très clair, largement libre pour écrire un mot personnalisé.
-Même système graphique que la carte de visite.
+RECTO : logo, remerciement, invitation à écrire, e-mail, téléphone et QR code.
+VERSO : quatre lignes pour un mot écrit à la main et identification de l'entreprise.
 
 Format fini : 85 × 55 mm, horizontal.
-PDF : 2 pages, recto puis verso ; page de 91 × 61 mm avec 3 mm de fond perdu de chaque côté. TrimBox au format fini.
-Pas de repères de coupe ajoutés.
-Imprimer à 100 %, sans ajustement automatique ; ne pas réduire la page entière à 85 × 55 mm.
-Impression professionnelle : transmettre le PDF et demander un format fini de 85 × 55 mm.
-Confirmer le profil couleur et les contraintes du prestataire avant tirage.
-Le PDF utilise les couleurs RVB du site et ne constitue pas un export certifié PDF/X.
+PDF : 2 pages, recto puis verso ; page de 91 × 61 mm avec 3 mm de fond perdu de chaque côté. TrimBox au format fini. Pas de repères de coupe.
 
-IMPORTANT POUR L'ÉCRITURE :
-Papier mat non couché conseillé, 300 à 350 g/m².
+CHEZ UN IMPRIMEUR
+Transmettre minitrainstore-impression.pdf et demander un format fini de 85 × 55 mm, sans ajustement.
+Le fichier est en couleurs RVB et n'est pas certifié PDF/X : commander une épreuve (un exemplaire d'essai) et vérifier les couleurs avant le tirage.
+Suggestion : papier mat non couché, 300 à 350 g/m².
+
+À LA MAISON
+1. Chercher dans la notice de l'imprimante le grammage maximal accepté. Ne pas le dépasser.
+2. Choisir un papier mat non couché :
+   - paires à coller dos à dos (planche simple face) : 160 à 200 g/m² ;
+   - planche recto-verso : le papier le plus épais que l'imprimante accepte.
+3. Dans les réglages d'impression, choisir le type de papier utilisé (mat, épais ou cartonné).
+4. Imprimer à 100 % (taille réelle), sans « Ajuster à la page ».
+5. Faire d'abord un essai sur papier ordinaire : sens, décalage entre les faces, QR code.
+6. Couper à la règle et au cutter. Poser la règle sur les deux repères d'une même ligne, dans les marges blanches.
+   Ne pas couper les marges blanches : arrêter chaque coupe au bord des cartes, pour garder tous les repères jusqu'à la dernière coupe.
+
+PLANCHES A4
+- minitrainstore-planche-A4.pdf : 8 cartes par face, recto-verso, retournement sur les BORDS LONGS.
+- minitrainstore-planche-A4-simple-face.pdf : 4 paires recto et verso sur une seule face, à coller dos à dos.
+
+POUR L'ÉCRITURE
 Ne pas vernir, pelliculer ni appliquer de finition brillante sur le verso.
-Tester le stylo ou feutre habituellement utilisé sur un échantillon avant commande.
-Le verso comporte un petit logo, un titre, trois lignes très légères, une signature et une voie ferrée estompée en pied de carte.
+Essayer le stylo ou le feutre habituel sur un échantillon avant la commande.
 
-Les SVG sont entièrement vectoriels (aucune image bitmap) et leurs textes restent éditables.
-Polices utilisées : Montserrat, Nimbus Roman Italic et Z003, installées par GitHub Actions. Pour une impression fidèle, préférer le PDF généré.
+Les SVG principaux ont des textes convertis en tracés : ils ne demandent aucune police et ne contiennent aucune image bitmap.
+Le dossier sources-editables contient les SVG avec textes éditables (Montserrat et Z003).
 QR code : https://www.minitrainstore.fr/?utm_source=carte-colis ; sans service de redirection tiers.
-Coordonnées reprises du site le 17 octobre 2026 : arnaud@minitrainstore.fr ; 06 06 43 83 44.
-
-Les SVG sont composés par scripts/build_card_sources.py ; les exports PDF, PNG et ZIP sont régénérés avec :
-  uv run scripts/build_card_sources.py
-  uv run scripts/generate_cards.py
-
-
-PLANCHE A4 (8 CARTES PAR FACE) :
-Fichier : minitrainstore-planche-A4.pdf ; 2 pages A4 portrait (rectos puis versos).
-Mise en page : 2 colonnes x 4 rangées, 85 x 55 mm format fini par carte, 3 mm de fond perdu.
-Impression : taille réelle (100 %), recto-verso, retournement sur les BORDS LONGS, sans ajuster.
-Les repères de coupe sont à l'extérieur du format fini, et les deux faces partagent la même grille.
-Tester le sens et le décalage d'impression sur papier ordinaire, avant de couper.
-
-
-PLANCHE A4 SIMPLE FACE (IMPRIMANTE SANS RECTO-VERSO) :
-Fichier : minitrainstore-planche-A4-simple-face.pdf ; UNE SEULE page A4 portrait.
-4 lignes avec un recto à gauche et son verso à droite : 4 paires sur la même face.
-Imprimer à 100 % / taille réelle, en simple face, sans « Ajuster à la page ».
-Découper les 8 panneaux aux repères (85 x 55 mm finis chacun, fond perdu 3 mm).
-Assembler ensuite chaque paire dos à dos avec de l'adhésif double face si souhaité.
-Contrôler d'abord les marges d'impression, le QR code et une découpe d'essai.

@@ -7,6 +7,7 @@ Run: uv run scripts/generate_cards.py
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 import re
@@ -14,8 +15,17 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import cairosvg
 from PIL import Image, ImageDraw, ImageFont
-from pypdf import PdfReader, PdfWriter, Transformation
-from pypdf.generic import RectangleObject
+from pypdf import PageObject, PdfReader, PdfWriter
+from pypdf.generic import (
+    DecodedStreamObject,
+    DictionaryObject,
+    IndirectObject,
+    NameObject,
+    RectangleObject,
+)
+
+from build_card_sources import warn_if_unregistered
+from build_logo import font_path
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ROOT / "ressources" / "cartes-expedition"  # rebound per card in main()
@@ -26,7 +36,21 @@ BLEED_MM = 3
 
 
 def load_svg(face: str) -> bytes:
-    return (CARDS / f"minitrainstore-{face}.svg").read_bytes()
+    path = CARDS / f"minitrainstore-{face}.svg"
+    svg = path.read_bytes()
+    # cairosvg silently substitutes a missing font or weight.
+    if b"<text" in svg:
+        raise SystemExit(
+            f"{path.relative_to(ROOT)} has live text: "
+            "run scripts/build_card_sources.py to convert it to outlines."
+        )
+    return svg
+
+
+@lru_cache(maxsize=None)
+def label_font(size: int) -> ImageFont.FreeTypeFont:
+    """Font of the preview titles."""
+    return ImageFont.truetype(font_path("Book", "DejaVu Sans"), size)
 
 
 def svg_with_bleed(svg: bytes) -> bytes:
@@ -79,21 +103,34 @@ def _a4_geometry() -> tuple[float, float]:
     return margin_x, margin_y
 
 
+# Crop marks: 1 mm away from the outer bleed, 5 mm long.
+MARK_GAP_MM = 1
+MARK_LENGTH_MM = 5
+
+
 def _crop_mark_segments() -> list[tuple[float, float, float, float]]:
-    """Crop marks stay entirely outside the 85 x 55 mm finished cards."""
+    """One mark at both ends of every cut line, in the white sheet margins.
+
+    A mark next to a card corner would lie on the bleed of this card or of its
+    neighbour, where the navy band hides it. Lay a ruler from mark to mark.
+    """
     margin_x, margin_y = _a4_geometry()
-    segments = []
-    for row in range(A4_ROWS):
-        for column in range(A4_COLUMNS):
-            left = margin_x + column * SLOT_WIDTH_MM + BLEED_MM
-            top = margin_y + row * SLOT_HEIGHT_MM + BLEED_MM
-            for x in (left, left + FINISHED_WIDTH_MM):
-                for y in (top, top + FINISHED_HEIGHT_MM):
-                    outside_y = (y - 2.35, y - 0.6) if y == top else (y + 0.6, y + 2.35)
-                    outside_x = (x - 2.35, x - 0.6) if x == left else (x + 0.6, x + 2.35)
-                    segments.append((x, outside_y[0], x, outside_y[1]))
-                    segments.append((outside_x[0], y, outside_x[1], y))
-    return segments
+    cuts_x = [margin_x + column * SLOT_WIDTH_MM + offset
+              for column in range(A4_COLUMNS)
+              for offset in (BLEED_MM, BLEED_MM + FINISHED_WIDTH_MM)]
+    cuts_y = [margin_y + row * SLOT_HEIGHT_MM + offset
+              for row in range(A4_ROWS)
+              for offset in (BLEED_MM, BLEED_MM + FINISHED_HEIGHT_MM)]
+
+    def ends(margin: float, size: float):
+        far = size - margin + MARK_GAP_MM
+        return ((margin - MARK_GAP_MM - MARK_LENGTH_MM, margin - MARK_GAP_MM),
+                (far, far + MARK_LENGTH_MM))
+
+    return (
+        [(x, y1, x, y2) for x in cuts_x for y1, y2 in ends(margin_y, A4_HEIGHT_MM)]
+        + [(x1, y, x2, y) for y in cuts_y for x1, x2 in ends(margin_x, A4_WIDTH_MM)]
+    )
 
 
 def _crop_marks_pdf_page():
@@ -109,6 +146,37 @@ def _crop_marks_pdf_page():
     return PdfReader(BytesIO(cairosvg.svg2pdf(bytestring=overlay.encode()))).pages[0]
 
 
+def card_form(writer: PdfWriter, card: PageObject) -> IndirectObject:
+    """Store a card page one time, as a form that the sheet draws many times."""
+    form = DecodedStreamObject()
+    form.set_data(card.get_contents().get_data())
+    form = form.flate_encode()
+    form.update({
+        NameObject("/Type"): NameObject("/XObject"),
+        NameObject("/Subtype"): NameObject("/Form"),
+        NameObject("/BBox"): card.mediabox,
+        NameObject("/Resources"): card["/Resources"].clone(writer),
+    })
+    return writer._add_object(form)
+
+
+def impose(sheet: PageObject, placements: list[tuple[IndirectObject, float, float]]) -> None:
+    """Draw each form with its lower left corner at (x, y), in millimetres."""
+    names: dict[IndirectObject, str] = {}
+    operators = []
+    for form, x, y in placements:
+        name = names.setdefault(form, f"/Card{len(names)}")
+        operators.append(f"q 1 0 0 1 {x * MM_TO_PT:.4f} {y * MM_TO_PT:.4f} cm {name} Do Q")
+    content = DecodedStreamObject()
+    content.set_data("\n".join(operators).encode())
+    sheet.replace_contents(content)
+    sheet[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/XObject"): DictionaryObject(
+            {NameObject(name): form for form, name in names.items()}
+        ),
+    })
+
+
 def write_a4_sheet() -> None:
     """Two A4 portrait pages, eight cards on each, ready for long-edge duplex."""
     single_cards = PdfReader(CARDS / "minitrainstore-impression.pdf")
@@ -122,15 +190,16 @@ def write_a4_sheet() -> None:
             width=A4_WIDTH_MM * MM_TO_PT,
             height=A4_HEIGHT_MM * MM_TO_PT,
         )
-        for row in range(A4_ROWS):
-            for column in range(A4_COLUMNS):
-                x_mm = margin_x + column * SLOT_WIDTH_MM
-                y_mm = A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM)
-                sheet.merge_transformed_page(
-                    source,
-                    Transformation().translate(x_mm * MM_TO_PT, y_mm * MM_TO_PT),
-                )
+        form = card_form(writer, source)
+        impose(sheet, [
+            (form,
+             margin_x + column * SLOT_WIDTH_MM,
+             A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM))
+            for row in range(A4_ROWS)
+            for column in range(A4_COLUMNS)
+        ])
         sheet.merge_page(marks)
+        sheet.compress_content_streams()
     target = CARDS / "minitrainstore-planche-A4.pdf"
     with target.open("wb") as fp:
         writer.write(fp)
@@ -160,15 +229,16 @@ def write_a4_single_face_sheet() -> None:
         width=A4_WIDTH_MM * MM_TO_PT,
         height=A4_HEIGHT_MM * MM_TO_PT,
     )
-    for row in range(A4_ROWS):
-        y_mm = A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM)
-        for column, face in enumerate(cards.pages):
-            x_mm = margin_x + column * SLOT_WIDTH_MM
-            sheet.merge_transformed_page(
-                face,
-                Transformation().translate(x_mm * MM_TO_PT, y_mm * MM_TO_PT),
-            )
+    forms = [card_form(writer, face) for face in cards.pages]
+    impose(sheet, [
+        (form,
+         margin_x + column * SLOT_WIDTH_MM,
+         A4_HEIGHT_MM - (margin_y + (row + 1) * SLOT_HEIGHT_MM))
+        for row in range(A4_ROWS)
+        for column, form in enumerate(forms)
+    ])
     sheet.merge_page(_crop_marks_pdf_page())
+    sheet.compress_content_streams()
     output = CARDS / "minitrainstore-planche-A4-simple-face.pdf"
     with output.open("wb") as f:
         writer.write(f)
@@ -195,10 +265,7 @@ def write_a4_single_face_preview() -> None:
     )
     draw = ImageDraw.Draw(canvas)
     draw.rectangle((outer, header, outer + page_w, header + page_h), fill="white")
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 17)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(17)
     draw.text(
         (outer, 10), "A4 simple face : 4 rectos et 4 versos",
         font=font, fill="#133a57",
@@ -243,10 +310,7 @@ def write_a4_preview() -> None:
         "#e7ebee",
     )
     draw = ImageDraw.Draw(preview)
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 21)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(21)
     margin_x, margin_y = _a4_geometry()
     for face_index, face in enumerate(("recto", "verso")):
         offset_x = outer + face_index * (page_w + gap)
@@ -292,10 +356,7 @@ def write_preview() -> None:
         "RGB", (2 * width + gap + 2 * margin, height + header + margin), "#e6e9eb"
     )
     draw = ImageDraw.Draw(canvas)
-    try:
-        font = ImageFont.truetype("DejaVuSans.ttf", 27)
-    except OSError:
-        font = ImageFont.load_default()
+    font = label_font(27)
 
     for i, (face, label) in enumerate(
         zip(("recto", "verso"), PREVIEW_LABELS[CARDS.name])
@@ -325,7 +386,6 @@ def write_zip() -> None:
         "minitrainstore-planche-A4-simple-face.pdf",
         "minitrainstore-planche-A4-simple-face-apercu.png",
         "minitrainstore-apercu.png",
-        "README.md",
         "LIRE-AVANT-IMPRESSION.txt",
     ]
     # Fixed timestamps: the archive only changes when its content does.
@@ -339,10 +399,12 @@ def write_zip() -> None:
 
 def main() -> None:
     global CARDS
+    label_font(17)  # stop before the first export if the font is missing
     for folder in PREVIEW_LABELS:
         CARDS = ROOT / "ressources" / folder
         generate()
     print("Created both cards: PDF, 8-up duplex and 4-pair simplex A4 sheets, previews and ZIP.")
+    warn_if_unregistered()
 
 
 def generate() -> None:

@@ -18,3 +18,4 @@ Les décisions communes à plusieurs dépôts sont dans le [registre de l'espace
 | [0010](0010-logo-retrace-et-compose-par-script.md) | Retracer le logo en courbes et le composer par script | Acceptée | 2026-11-16 |
 | [0011](0011-dependances-python-avec-uv.md) | Gérer les dépendances Python avec uv | Acceptée | 2026-11-17 |
 | [0012](0012-dessins-des-rayons-venus-du-code-de-la-boutique.md) | Tirer les dessins des rayons du code de la boutique | Acceptée | 2026-11-17 |
+| [0013](0013-textes-et-mise-en-page-des-cartes.md) | Fixer les textes, la lisibilité et la production des deux cartes | Acceptée | 2026-12-22 |

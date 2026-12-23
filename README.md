@@ -10,7 +10,7 @@ Visual identity of [Mini Train Store](https://www.minitrainstore.fr/): logo, ico
 - `ressources/logo/`: logo and icon variants.
 - `ressources/cartes-de-visite/`, `ressources/cartes-expedition/`: business and shipping cards (SVG sources, PDF for the printer, A4 sheets, previews). Read `LIRE-AVANT-IMPRESSION.txt` before printing.
 - `ressources/categories/`: category line drawings, one livery colour per category.
-- `scripts/`: `build_logo.py` and `build_card_sources.py` build the SVG masters: run them by hand and check the result. `generate_cards.py` and `build_board.py` build the exports: the [card assets workflow](.github/workflows/card-assets.yml) runs them when a master or one of these two scripts changes.
+- `scripts/`: `build_logo.py` and `build_card_sources.py` build the SVG masters: run them by hand and check the result. `generate_cards.py` and `build_board.py` build the exports: the [card assets workflow](.github/workflows/card-assets.yml) runs them when a card master, a logo file, `build_logo.py`, `generate_cards.py`, `build_board.py`, the dependencies or the workflow changes.
 
 ## Scripts
 
