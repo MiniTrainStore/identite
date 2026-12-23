@@ -31,7 +31,7 @@ Un dessin au trait par rayon de la boutique, dans l'esprit des anciennes planche
 | Revues | [trait](magazines.svg), [tuile](magazines-tuile.svg) | Mauve `#e8b4fc` (trait marine) |
 | Livres et manuels | [trait](livres.svg), [tuile](livres-tuile.svg) | Papier jauni `#fff0ad` (trait marine) |
 
-- `<rayon>.svg` : le dessin seul, trait marine sur fond transparent (impression, documents).
+- `<rayon>.svg` : le dessin seul, trait marine sur fond transparent (impression, documents). Le catalogue cache une partie de ses lignes derrière un aplat crème `#faf7f2`, la couleur du papier des cartes.
 - `<rayon>-tuile.svg` : le dessin sur sa couleur de livrée, comme sur l'accueil du site.
 
 ## Régénérer
