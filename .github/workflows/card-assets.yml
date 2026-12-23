@@ -24,11 +24,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
-          persist-credentials: true
-      - uses: astral-sh/setup-uv@v10.4.2
+          # The token is given to the last step only: the scripts run third-party packages.
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install vector artwork fonts
         run: |
           sudo apt-get update
@@ -39,6 +40,8 @@ jobs:
       - name: Generate the identity board
         run: uv run --locked scripts/build_board.py
       - name: Commit updated files if needed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -55,5 +58,5 @@ jobs:
           git add -- ressources/planche-identite.svg ressources/planche-identite.png
           if ! git diff --cached --quiet; then
             git commit -m "chore(cards): regenerate print-ready exports"
-            git push
+            git -c credential.helper='!gh auth git-credential' push origin "HEAD:$GITHUB_REF_NAME"
           fi
