@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+# One generation at a time on a branch: the last one reads the latest sources, so its exports are the final ones.
+concurrency:
+  group: card-assets-${{ github.ref }}
+
 jobs:
   regenerate:
     name: Generate PDF, A4 sheets, previews and ZIP
