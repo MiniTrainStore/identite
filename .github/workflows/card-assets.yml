@@ -58,5 +58,7 @@ jobs:
           git add -- ressources/planche-identite.svg ressources/planche-identite.png
           if ! git diff --cached --quiet; then
             git commit -m "chore(cards): regenerate print-ready exports"
+            # Another commit can arrive during the generation, and it does not always start a new one.
+            git -c credential.helper='!gh auth git-credential' pull --rebase --autostash origin "$GITHUB_REF_NAME"
             git -c credential.helper='!gh auth git-credential' push origin "HEAD:$GITHUB_REF_NAME"
           fi
